@@ -105,6 +105,10 @@ type: BOOL_TYPE
     | DOUBLE
     | VOID
     | ID_TYPE
+    | CLASS
+    | SEL
+    | IMP
+    | ID '*'
     ;
 
 pointers: '*'
@@ -139,6 +143,7 @@ expr: INT_LITERAL
     | NIL
     | NIL_CAP
     | '(' expr ')'
+    | message_expr
     | expr '+' expr
     | expr '-' expr
     | expr '*' expr
@@ -182,6 +187,109 @@ expr: INT_LITERAL
     | expr '[' expr ']'
     | ID '(' expr_list_empty ')'
     ;
+
+/* Objective-C отправка сообщений */
+
+message_expr: '[' expr message_selector ']'
+            ;
+
+message_selector: ID
+                | keyword_arg_list
+                ;
+
+keyword_arg: ID ':' expr
+           ;
+
+keyword_arg_list: keyword_arg
+                | keyword_arg_list keyword_arg
+                ;
+
+/* Objective-C @interface и @implementation*/
+
+superclass_opt: /*empty*/
+              | ':' ID
+              ;
+
+ivar_block_opt: /*empty*/
+              | '{' var_decl_list_empty '}'
+              ;
+
+var_decl_list: var_decl
+             | var_decl_list var_decl
+             ;
+
+var_decl_list_empty: /*empty*/
+                   | var_decl_list
+                   ;
+
+class_interface: AT_INTERFACE ID superclass_opt ivar_block_opt interface_decl_list_empty AT_END
+               ;
+
+interface_decl_list: interface_decl
+                   | interface_decl_list interface_decl
+                   ;
+
+interface_decl_list_empty: /*empty*/
+                         | interface_decl_list
+                         ;
+
+interface_decl: property_decl
+              | method_decl
+              | decl
+              ;
+
+property_attr_list: ID
+                  | property_attr_list ',' ID
+                  ;
+
+property_attrs_opt: /*empty*/
+                  | '(' property_attr_list ')'
+                  ;
+
+property_decl: AT_PROPERTY property_attrs_opt type init_declarator_list ';'
+             ;
+
+method_sign: '-'
+           | '+'
+           ;
+
+method_type_opt: /*empty*/
+               | '(' type ')'
+               ;
+
+method_selector: ID
+               | method_keyword_list
+               ;
+
+method_keyword: ID ':' method_type_opt ID
+              ;
+
+method_keyword_list: method_keyword
+                   | method_keyword_list method_keyword
+                   ;
+
+method_decl: method_sign method_type_opt method_selector ';'
+           ;
+
+method_def: method_sign method_type_opt method_selector '{' statement_list_empty '}'
+          ;
+
+class_implementation: AT_IMPLEMENTATION ID ivar_block_opt impl_def_list_empty AT_END
+                    ;
+
+impl_def_list: impl_def
+             | impl_def_list impl_def
+             ;
+
+impl_def_list_empty: /*empty*/
+                   | impl_def_list
+                   ;
+
+impl_def: method_def
+        | decl
+        ;
+
+/* --- Операторы и управляющие конструкции --- */
 
 statement_list: stmt
               | statement_list stmt
