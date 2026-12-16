@@ -103,6 +103,30 @@ type: BOOL_TYPE
     | LONG
     | FLOAT
     | DOUBLE
+    | VOID
+    | ID_TYPE
+    ;
+
+pointers: '*'
+        | pointers '*'
+        ;
+
+init_declarator: ID
+               | ID '=' expr
+               | pointers ID
+               | pointers ID '=' expr
+               ;
+
+init_declarator_list: init_declarator
+                    | init_declarator_list ',' init_declarator
+                    ;
+
+var_decl: type init_declarator_list ';'
+        ;
+
+decl: var_decl
+    | array_decl
+    | enum_decl
     ;
 
 expr: INT_LITERAL
