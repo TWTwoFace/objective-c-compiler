@@ -234,7 +234,9 @@ for_inc: /*empty*/
        ;
 
 for_stmt: FOR '(' for_init ';' for_cond ';' for_inc ')' stmt
-       ;
+        | FOR '(' type ID IN expr ')' stmt
+        | FOR '(' ID IN expr ')' stmt
+        ;
 
 %%
 
