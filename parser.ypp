@@ -1,3 +1,5 @@
+
+
 %{
 #include <iostream>
 #include <string>
@@ -22,6 +24,7 @@ void yyerror(const char* s);
 %token ID_TYPE CLASS SEL IMP
 
 %token UMINUS
+%token POSTFIX
 %token INC
 %token DEC
 %token EQ
@@ -90,6 +93,9 @@ void yyerror(const char* s);
 %left '+' '-'
 %left '*' '/' '%'
 %right '!' '~' INC DEC UMINUS
+%left POSTFIX '.' ARROW '['
+
+%expect 1
 
 %%
 
@@ -117,7 +123,6 @@ type: BOOL_TYPE
     | CLASS
     | SEL
     | IMP
-    | ID '*'
     ;
 
 pointers: '*'
@@ -152,7 +157,7 @@ expr: INT_LITERAL
     | NIL
     | NIL_CAP
     | '(' expr ')'
-    | message_expr
+    | message_expr %prec POSTFIX
     | expr '+' expr
     | expr '-' expr
     | expr '*' expr
@@ -189,12 +194,12 @@ expr: INT_LITERAL
     | '~' expr
     | INC expr
     | DEC expr
-    | expr INC
-    | expr DEC
-    | expr '.' ID    
-    | expr ARROW ID
-    | expr '[' expr ']'
-    | ID '(' expr_list_empty ')'
+    | expr INC %prec POSTFIX
+    | expr DEC %prec POSTFIX
+    | expr '.' ID %prec POSTFIX
+    | expr ARROW ID %prec POSTFIX
+    | expr '[' expr ']' %prec POSTFIX
+    | ID '(' expr_list_empty ')' %prec POSTFIX
     ;
 
 /* Objective-C отправка сообщений */
@@ -298,7 +303,7 @@ impl_def: method_def
         | decl
         ;
 
-/* --- Операторы и управляющие конструкции --- */
+/*Операторы и управляющие конструкции */
 
 statement_list: stmt
               | statement_list stmt
