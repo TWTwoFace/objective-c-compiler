@@ -93,8 +93,17 @@ void yyerror(const char* s);
 
 %%
 
-program: statement_list
+program: top_level_list
        ;
+
+top_level_item: stmt
+              | class_interface
+              | class_implementation
+              ;
+
+top_level_list: top_level_item
+              | top_level_list top_level_item
+              ;
 
 type: BOOL_TYPE
     | CHAR
@@ -183,7 +192,7 @@ expr: INT_LITERAL
     | expr INC
     | expr DEC
     | expr '.' ID    
-    | expr ARROW ID //такие же как в cpp? будем ли поддерживать?
+    | expr ARROW ID
     | expr '[' expr ']'
     | ID '(' expr_list_empty ')'
     ;
