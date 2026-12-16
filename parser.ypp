@@ -1,5 +1,3 @@
-
-
 %{
 #include <iostream>
 #include <string>
@@ -103,6 +101,8 @@ program: top_level_list
        ;
 
 top_level_item: stmt
+              | func_decl
+              | func_def
               | class_interface
               | class_implementation
               ;
@@ -127,6 +127,28 @@ type: BOOL_TYPE
 
 pointers: '*'
         | pointers '*'
+        ;
+
+param_decl: type ID
+          | type pointers ID
+          | type ID dimension_list
+          | type pointers ID dimension_list
+          ;
+
+param_list: param_decl
+          | param_list ',' param_decl
+          ;
+
+params_opt: /*empty*/
+          | param_list
+          ;
+
+func_decl: type ID '(' params_opt ')' ';'
+         | type pointers ID '(' params_opt ')' ';'
+         ;
+
+func_def: type ID '(' params_opt ')' '{' statement_list_empty '}'
+        | type pointers ID '(' params_opt ')' '{' statement_list_empty '}'
         ;
 
 init_declarator: ID
